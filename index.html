@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P. Dammous — XVIII</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,700;1,400&family=Italiana&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #0a0807;
+    --black-deep: #050403;
+    --gold: #c9a961;
+    --gold-bright: #e5c87a;
+    --burgundy: #4a0e1a;
+    --cream: #f4ead5;
+    --smoke: rgba(201, 169, 97, 0.08);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--black-deep);
+    font-family: 'Cormorant Garamond', serif;
+    color: var(--cream);
+    cursor: pointer;
+  }
+
+  body.revealed {
+    overflow-y: auto;
+    cursor: default;
+  }
+
+  /* ============ INTRO SCREEN ============ */
+  .intro {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(ellipse at center, #1a1612 0%, var(--black-deep) 70%);
+    transition: opacity 1.2s ease, visibility 1.2s;
+    overflow: hidden;
+  }
+
+  .intro.hidden {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  /* Perspective stage for 3D feel */
+  .stage {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    perspective: 1200px;
+    transform-style: preserve-3d;
+  }
+
+  /* Smoke/tornado layers */
+  .smoke-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    animation: smokeFadeIn 2s ease-in forwards;
+  }
+
+  @keyframes smokeFadeIn {
+    to { opacity: 1; }
+  }
+
+  .smoke {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 800px;
+    height: 800px;
+    background: radial-gradient(circle, rgba(201, 169, 97, 0.15) 0%, rgba(74, 14, 26, 0.05) 40%, transparent 70%);
+    border-radius: 50%;
+    filter: blur(40px);
+    transform-origin: center;
+  }
+
+  .smoke-1 {
+    animation: tornadoSpin 8s linear infinite, smokePulse 4s ease-in-out infinite;
+  }
+
+  .smoke-2 {
+    width: 1200px;
+    height: 1200px;
+    background: radial-gradient(circle, rgba(74, 14, 26, 0.2) 0%, rgba(10, 8, 7, 0.1) 50%, transparent 80%);
+    animation: tornadoSpin 12s linear infinite reverse;
+  }
+
+  .smoke-3 {
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(201, 169, 97, 0.1) 0%, transparent 60%);
+    filter: blur(30px);
+    animation: tornadoSpin 6s linear infinite;
+  }
+
+  @keyframes tornadoSpin {
+    from { transform: translate(-50%, -50%) rotate(0deg); }
+    to { transform: translate(-50%, -50%) rotate(360deg); }
+  }
+
+  @keyframes smokePulse {
+    0%, 100% { opacity: 0.8; }
+    50% { opacity: 1; }
+  }
+
+  /* Particles swirling */
+  .particles {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .particle {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    background: var(--gold);
+    border-radius: 50%;
+    box-shadow: 0 0 6px var(--gold), 0 0 12px rgba(201, 169, 97, 0.5);
+    opacity: 0;
+    animation: particleSwirl 4s ease-in infinite;
+  }
+
+  @keyframes particleSwirl {
+    0% {
+      opacity: 0;
+      transform: translate(var(--startX), var(--startY)) scale(0.3);
+    }
+    20% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translate(50vw, 50vh) scale(2);
+    }
+  }
+
+  /* Character — a silhouette flying in */
+  .character-wrapper {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 0;
+    height: 0;
+    transform-style: preserve-3d;
+    animation: characterApproach 4.5s cubic-bezier(0.2, 0.6, 0.3, 1) forwards;
+    animation-delay: 0.5s;
+    opacity: 0;
+  }
+
+  @keyframes characterApproach {
+    0% {
+      opacity: 0;
+      transform: translate(-50%, -50%) translateZ(-2000px) rotateY(180deg) rotateZ(0deg) scale(0.1);
+    }
+    15% {
+      opacity: 0.3;
+    }
+    40% {
+      opacity: 0.7;
+      transform: translate(-50%, -50%) translateZ(-800px) rotateY(90deg) rotateZ(-15deg) scale(0.4);
+    }
+    70% {
+      opacity: 1;
+      transform: translate(-50%, -50%) translateZ(-200px) rotateY(15deg) rotateZ(-5deg) scale(0.85);
+    }
+    100% {
+      opacity: 1;
+      transform: translate(-50%, -50%) translateZ(0) rotateY(0deg) rotateZ(0deg) scale(1);
+    }
+  }
+
+  .character {
+    position: absolute;
+    left: -60px;
+    top: -100px;
+    width: 120px;
+    height: 200px;
+    filter: drop-shadow(0 0 20px rgba(201, 169, 97, 0.6)) drop-shadow(0 0 40px rgba(201, 169, 97, 0.3));
+  }
+
+  /* Fire / energy trail */
+  .trail {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 10px;
+    height: 10px;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  /* Click prompt */
+  .click-prompt {
+    position: absolute;
+    bottom: 8%;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Italiana', serif;
+    font-size: 14px;
+    letter-spacing: 8px;
+    color: var(--gold);
+    text-transform: uppercase;
+    opacity: 0;
+    animation: promptFadeIn 1s ease-in forwards;
+    animation-delay: 5s;
+    text-shadow: 0 0 20px rgba(201, 169, 97, 0.8);
+  }
+
+  .click-prompt::before,
+  .click-prompt::after {
+    content: '—';
+    display: inline-block;
+    margin: 0 20px;
+    opacity: 0.5;
+  }
+
+  @keyframes promptFadeIn {
+    to { opacity: 1; }
+  }
+
+  .pulse {
+    animation: pulse 2s ease-in-out infinite;
+    animation-delay: 5s;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 0.6; }
+    50% { opacity: 1; }
+  }
+
+  /* Central emerging "XVIII" */
+  .emerge-text {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    font-family: 'Italiana', serif;
+    font-size: clamp(80px, 15vw, 200px);
+    color: var(--gold);
+    letter-spacing: 12px;
+    opacity: 0;
+    animation: emergeText 2s ease-out forwards;
+    animation-delay: 4s;
+    text-shadow:
+      0 0 30px rgba(201, 169, 97, 0.6),
+      0 0 60px rgba(201, 169, 97, 0.3);
+  }
+
+  @keyframes emergeText {
+    0% {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.5);
+      filter: blur(20px);
+    }
+    100% {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+      filter: blur(0);
+    }
+  }
+
+  /* ============ INVITATION ============ */
+  .invitation {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 1.5s ease 0.5s, visibility 1.5s ease 0.5s;
+    z-index: 10;
+    padding: 40px 20px;
+    overflow-y: auto;
+  }
+
+  .invitation.show {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .invitation-bg {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(ellipse at top, rgba(74, 14, 26, 0.4) 0%, transparent 60%),
+      radial-gradient(ellipse at bottom, rgba(201, 169, 97, 0.08) 0%, transparent 70%),
+      linear-gradient(180deg, var(--black) 0%, var(--black-deep) 100%);
+  }
+
+  .invitation-bg::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      radial-gradient(circle at 20% 30%, rgba(201, 169, 97, 0.08) 0%, transparent 8%),
+      radial-gradient(circle at 80% 70%, rgba(201, 169, 97, 0.06) 0%, transparent 10%),
+      radial-gradient(circle at 60% 20%, rgba(201, 169, 97, 0.05) 0%, transparent 6%);
+    animation: bgShimmer 8s ease-in-out infinite;
+  }
+
+  @keyframes bgShimmer {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 1; }
+  }
+
+  /* Noise overlay */
+  .noise {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0.04;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .card {
+    position: relative;
+    max-width: 560px;
+    width: 100%;
+    padding: 80px 60px;
+    text-align: center;
+    z-index: 5;
+  }
+
+  .card::before,
+  .card::after {
+    content: '';
+    position: absolute;
+    width: 50px;
+    height: 50px;
+    border: 1px solid var(--gold);
+    opacity: 0.6;
+  }
+
+  .card::before {
+    top: 0;
+    left: 0;
+    border-right: none;
+    border-bottom: none;
+  }
+
+  .card::after {
+    bottom: 0;
+    right: 0;
+    border-left: none;
+    border-top: none;
+  }
+
+  .kicker {
+    font-family: 'Italiana', serif;
+    font-size: 13px;
+    letter-spacing: 10px;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 40px;
+    opacity: 0;
+    animation: fadeUp 1s ease-out forwards;
+    animation-delay: 1.8s;
+  }
+
+  .kicker-line {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+  }
+
+  .kicker-line::before,
+  .kicker-line::after {
+    content: '';
+    width: 40px;
+    height: 1px;
+    background: var(--gold);
+    opacity: 0.5;
+  }
+
+  .name {
+    font-family: 'Italiana', serif;
+    font-size: clamp(52px, 10vw, 92px);
+    font-weight: 400;
+    letter-spacing: 4px;
+    line-height: 1;
+    margin-bottom: 10px;
+    color: var(--cream);
+    opacity: 0;
+    animation: fadeUp 1.2s ease-out forwards;
+    animation-delay: 2.1s;
+  }
+
+  .name-lastname {
+    display: block;
+    font-style: italic;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.7em;
+    color: var(--gold);
+    margin-top: 10px;
+    letter-spacing: 8px;
+  }
+
+  .age {
+    font-family: 'Italiana', serif;
+    font-size: clamp(120px, 20vw, 180px);
+    color: var(--gold);
+    line-height: 1;
+    letter-spacing: 10px;
+    margin: 30px 0;
+    text-shadow: 0 0 40px rgba(201, 169, 97, 0.4);
+    opacity: 0;
+    animation: fadeUp 1.4s ease-out forwards, ageGlow 3s ease-in-out infinite;
+    animation-delay: 2.4s, 3.5s;
+    background: linear-gradient(180deg, var(--gold-bright) 0%, var(--gold) 50%, #8a7040 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  @keyframes ageGlow {
+    0%, 100% { filter: drop-shadow(0 0 20px rgba(201, 169, 97, 0.3)); }
+    50% { filter: drop-shadow(0 0 40px rgba(201, 169, 97, 0.6)); }
+  }
+
+  .divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    margin: 40px 0;
+    opacity: 0;
+    animation: fadeUp 1s ease-out forwards;
+    animation-delay: 2.7s;
+  }
+
+  .divider-line {
+    width: 60px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+
+  .divider-dot {
+    width: 6px;
+    height: 6px;
+    background: var(--gold);
+    border-radius: 50%;
+    transform: rotate(45deg);
+  }
+
+  .info-block {
+    margin: 35px 0;
+    opacity: 0;
+    animation: fadeUp 1s ease-out forwards;
+  }
+
+  .info-block:nth-of-type(1) { animation-delay: 3s; }
+  .info-block:nth-of-type(2) { animation-delay: 3.2s; }
+  .info-block:nth-of-type(3) { animation-delay: 3.4s; }
+
+  .info-label {
+    font-family: 'Italiana', serif;
+    font-size: 11px;
+    letter-spacing: 6px;
+    text-transform: uppercase;
+    color: var(--gold);
+    opacity: 0.7;
+    margin-bottom: 10px;
+  }
+
+  .info-value {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 400;
+    color: var(--cream);
+    font-style: italic;
+  }
+
+  .info-value strong {
+    font-weight: 500;
+    font-style: normal;
+  }
+
+  .address-link {
+    color: var(--cream);
+    text-decoration: none;
+    transition: color 0.3s;
+    border-bottom: 1px solid transparent;
+  }
+
+  .address-link:hover {
+    color: var(--gold);
+    border-bottom-color: var(--gold);
+  }
+
+  .dress-code {
+    margin-top: 50px;
+    padding-top: 30px;
+    border-top: 1px solid rgba(201, 169, 97, 0.3);
+    opacity: 0;
+    animation: fadeUp 1s ease-out forwards;
+    animation-delay: 3.6s;
+  }
+
+  .dress-code-label {
+    font-family: 'Italiana', serif;
+    font-size: 10px;
+    letter-spacing: 8px;
+    color: var(--gold);
+    opacity: 0.8;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .dress-code-value {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    font-style: italic;
+    color: var(--cream);
+    opacity: 0.9;
+  }
+
+  .footer-ornament {
+    margin-top: 50px;
+    font-family: 'Italiana', serif;
+    font-size: 24px;
+    color: var(--gold);
+    opacity: 0;
+    animation: fadeUp 1s ease-out forwards;
+    animation-delay: 3.8s;
+  }
+
+  @keyframes fadeUp {
+    from {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* Decorative flourish */
+  .flourish {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80px;
+    opacity: 0.6;
+  }
+
+  .flourish-top { top: 20px; }
+  .flourish-bottom { bottom: 20px; transform: translateX(-50%) rotate(180deg); }
+
+  @media (max-width: 600px) {
+    .card {
+      padding: 60px 30px;
+    }
+    .card::before,
+    .card::after {
+      width: 30px;
+      height: 30px;
+    }
+    .info-value {
+      font-size: 18px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- ========== INTRO SCREEN ========== -->
+<div class="intro" id="intro">
+  <div class="stage">
+
+    <!-- Smoke layers -->
+    <div class="smoke-layer">
+      <div class="smoke smoke-2"></div>
+      <div class="smoke smoke-1"></div>
+      <div class="smoke smoke-3"></div>
+    </div>
+
+    <!-- Particles -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Character flying in -->
+    <div class="character-wrapper">
+      <svg class="character" viewBox="0 0 120 200" xmlns="http://www.w3.org/2000/svg">
+        <!-- Silhouette of a figure in dynamic pose, arms out, leaning forward -->
+        <defs>
+          <linearGradient id="figGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#e5c87a"/>
+            <stop offset="50%" stop-color="#c9a961"/>
+            <stop offset="100%" stop-color="#6b4f20"/>
+          </linearGradient>
+          <filter id="glow">
+            <feGaussianBlur stdDeviation="2" result="coloredBlur"/>
+            <feMerge>
+              <feMergeNode in="coloredBlur"/>
+              <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+          </filter>
+        </defs>
+
+        <!-- Head -->
+        <circle cx="60" cy="30" r="14" fill="url(#figGrad)" filter="url(#glow)"/>
+
+        <!-- Body leaning forward, arms spread like flying -->
+        <path d="M 60 44
+                 Q 55 60 50 85
+                 L 45 120
+                 Q 42 135 38 155
+                 L 35 175"
+              stroke="url(#figGrad)" stroke-width="8" fill="none"
+              stroke-linecap="round" filter="url(#glow)"/>
+
+        <!-- Left arm out (flying pose) -->
+        <path d="M 55 55 Q 35 50 15 40 Q 8 35 5 30"
+              stroke="url(#figGrad)" stroke-width="6" fill="none"
+              stroke-linecap="round" filter="url(#glow)"/>
+
+        <!-- Right arm back for balance -->
+        <path d="M 65 55 Q 85 62 100 75"
+              stroke="url(#figGrad)" stroke-width="6" fill="none"
+              stroke-linecap="round" filter="url(#glow)"/>
+
+        <!-- Left leg forward -->
+        <path d="M 42 140 Q 38 160 32 180 L 28 195"
+              stroke="url(#figGrad)" stroke-width="7" fill="none"
+              stroke-linecap="round" filter="url(#glow)"/>
+
+        <!-- Right leg back -->
+        <path d="M 45 140 Q 55 155 68 168 L 78 175"
+              stroke="url(#figGrad)" stroke-width="7" fill="none"
+              stroke-linecap="round" filter="url(#glow)"/>
+
+        <!-- Cape / coat trailing -->
+        <path d="M 50 60 Q 70 75 95 95 Q 105 110 100 130 Q 90 120 75 105 Q 60 90 55 80"
+              fill="rgba(74, 14, 26, 0.7)" opacity="0.8" filter="url(#glow)"/>
+      </svg>
+    </div>
+
+    <!-- Emerging XVIII text -->
+    <div class="emerge-text">XVIII</div>
+
+    <!-- Click prompt -->
+    <div class="click-prompt pulse">Cliquez pour entrer</div>
+
+  </div>
+</div>
+
+<!-- ========== INVITATION ========== -->
+<div class="invitation" id="invitation">
+  <div class="invitation-bg"></div>
+
+  <div class="card">
+    <svg class="flourish flourish-top" viewBox="0 0 80 20" xmlns="http://www.w3.org/2000/svg">
+      <path d="M 0 10 Q 20 5 40 10 Q 60 15 80 10" stroke="#c9a961" stroke-width="1" fill="none"/>
+      <circle cx="40" cy="10" r="2" fill="#c9a961"/>
+    </svg>
+
+    <div class="kicker">
+      <div class="kicker-line">Vous êtes convié</div>
+    </div>
+
+    <h1 class="name">
+      Paul
+      <span class="name-lastname">Dammous</span>
+    </h1>
+
+    <div class="age">18</div>
+
+    <div class="divider">
+      <div class="divider-line"></div>
+      <div class="divider-dot"></div>
+      <div class="divider-line"></div>
+    </div>
+
+    <div class="info-block">
+      <div class="info-label">Le Vendredi</div>
+      <div class="info-value"><strong>Célébration des dix-huit ans</strong></div>
+    </div>
+
+    <div class="info-block">
+      <div class="info-label">À partir de</div>
+      <div class="info-value"><strong>20 heures</strong></div>
+    </div>
+
+    <div class="info-block">
+      <div class="info-label">Adresse</div>
+      <div class="info-value">
+        <a class="address-link" href="https://maps.google.com/?q=46+rue+du+Montparnasse+75006+Paris" target="_blank">
+          46 rue du Montparnasse<br>
+          <strong>75006 Paris</strong>
+        </a>
+      </div>
+    </div>
+
+    <div class="dress-code">
+      <div class="dress-code-label">Dress Code</div>
+      <div class="dress-code-value">Chic — tenue de soirée</div>
+    </div>
+
+    <div class="footer-ornament">※</div>
+
+    <svg class="flourish flourish-bottom" viewBox="0 0 80 20" xmlns="http://www.w3.org/2000/svg">
+      <path d="M 0 10 Q 20 5 40 10 Q 60 15 80 10" stroke="#c9a961" stroke-width="1" fill="none"/>
+      <circle cx="40" cy="10" r="2" fill="#c9a961"/>
+    </svg>
+  </div>
+</div>
+
+<div class="noise"></div>
+
+<script>
+  // Generate random particles for the tornado
+  const particlesContainer = document.getElementById('particles');
+  const particleCount = 60;
+
+  for (let i = 0; i < particleCount; i++) {
+    const particle = document.createElement('div');
+    particle.className = 'particle';
+
+    // Random start position on a circular path
+    const angle = Math.random() * Math.PI * 2;
+    const radius = 200 + Math.random() * 400;
+    const startX = Math.cos(angle) * radius;
+    const startY = Math.sin(angle) * radius;
+
+    particle.style.left = '50%';
+    particle.style.top = '50%';
+    particle.style.setProperty('--startX', startX + 'px');
+    particle.style.setProperty('--startY', startY + 'px');
+    particle.style.animationDelay = (Math.random() * 4) + 's';
+    particle.style.animationDuration = (3 + Math.random() * 3) + 's';
+
+    // Vary particle size
+    const size = 2 + Math.random() * 3;
+    particle.style.width = size + 'px';
+    particle.style.height = size + 'px';
+
+    particlesContainer.appendChild(particle);
+  }
+
+  // Handle click to reveal invitation
+  const intro = document.getElementById('intro');
+  const invitation = document.getElementById('invitation');
+  let revealed = false;
+
+  function reveal() {
+    if (revealed) return;
+    revealed = true;
+
+    intro.classList.add('hidden');
+
+    setTimeout(() => {
+      invitation.classList.add('show');
+      document.body.classList.add('revealed');
+    }, 600);
+  }
+
+  // Click anywhere on the intro to reveal
+  intro.addEventListener('click', reveal);
+
+  // Also allow enter/space
+  document.addEventListener('keydown', (e) => {
+    if (!revealed && (e.key === 'Enter' || e.key === ' ')) {
+      reveal();
+    }
+  });
+</script>
+
+</body>
+</html>
